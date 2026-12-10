@@ -597,6 +597,10 @@ impl PlayerSender {
     pub(crate) fn held_bodies(&self) -> Vec<Body> {
         self.held().clone()
     }
+    /// Whether the tick holds packets it has not handed to the network thread yet.
+    pub fn flush_pending(&self) -> bool {
+        !matches!(self.to, To::Disabled) && !self.held().is_empty()
+    }
     /// Several packets in order, as [`Self::send`] each: under one lock
     /// while the tick holds them. Shared bodies stay shared up to the wire.
     pub fn send_many<B: Into<Body>>(&self, bodies: impl IntoIterator<Item = B>) {
@@ -1912,8 +1916,17 @@ fn login_and_configure(
     }
     send(c, cfg::Clientbound::UpdateTags(sync.tags.clone()))?;
     // addOptionalTasks: the code of conduct task comes first.
+    // A client before 1.21.9 has no such packet (its session drops it) and could never answer: it is skipped.
     if let Some(text) =
         super::code_of_conduct::pick(&shared.config.code_of_conducts, &info.language)
+        && c.older_client().is_none_or(|version| {
+            version
+                .clientbound_id_down(
+                    horizon_protocol::State::Configuration,
+                    horizon_protocol::ids::configuration::clientbound::CODE_OF_CONDUCT,
+                )
+                .is_some()
+        })
     {
         accept_code_of_conduct(
             c,
