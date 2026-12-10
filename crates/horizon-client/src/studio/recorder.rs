@@ -153,6 +153,10 @@ impl StudioRecorder {
         if !configuration.is_empty() {
             writer.set_configuration(configuration)?;
         }
+        // Older recordings a crash left are packaged beside this one, off the caller's thread.
+        if let Some(dir) = dest_path.parent().filter(|dir| !dir.as_os_str().is_empty()) {
+            super::mcpr::recover_crashed_recordings_in_background(dir.to_path_buf());
+        }
 
         let worker_active = active.clone();
         let worker_count = packet_count.clone();
