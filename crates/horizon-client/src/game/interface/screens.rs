@@ -1232,7 +1232,6 @@ mod tests {
             Screen::Playing,
             Screen::Overlay("emote_wheel"),
             Screen::Mod,
-            Screen::Studio,
             Screen::Win,
         ] {
             assert!(!screen.is_pause_screen(), "{}", screen.id());

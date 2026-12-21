@@ -452,8 +452,7 @@ impl Game<'_> {
             | Screen::ServerLinks
             | Screen::ConfirmLink
             | Screen::DialogWarning
-            | Screen::DemoIntro
-            | Screen::Studio => {}
+            | Screen::DemoIntro => {}
         }
         if self.screen == Screen::Playing {
             self.capture(true);
