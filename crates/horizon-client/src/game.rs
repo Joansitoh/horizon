@@ -9546,7 +9546,7 @@ impl Game<'_> {
             self.client_particle_geometry(camera, alpha, fov_degrees, &mut entities);
         }
         let mut world_geometry = self.world_geometry.take().expect("view storage");
-        let mut g = self.fill_world_geometry(
+        let g = self.fill_world_geometry(
             title,
             camera.to_array(),
             view,
